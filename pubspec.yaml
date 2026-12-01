@@ -1,0 +1,59 @@
+name: pdf_pro
+description: "Visor y editor ligero de PDF con estetica de vidrio ahumado (Apple-style)."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  intl: ^0.20.2
+
+  # Motor de visualizacion (PDFium nativo)
+  pdfrx: ^3.2.0
+  # Motor de edicion/guardado real (Dart puro, Apache 2.0)
+  pdf_document: ^16.2.0
+
+  # Ventana y vidrio nativo
+  window_manager: ^0.7.1
+  flutter_acrylic: ^1.1.4
+
+  # Integracion de sistema
+  desktop_drop: ^0.8.0
+  windows_single_instance: ^1.2.0
+  printing: ^5.15.1
+  file_picker: ^13.4.1
+  path_provider: ^2.1.6
+  url_launcher: ^6.3.3
+  lucide_icons_flutter: ^4.0.5
+
+  cupertino_icons: ^1.0.8
+  liquid_glass_widgets: 1.23.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  generate: true
+  uses-material-design: true
+
+  assets:
+    - assets/fonts/
+
+  fonts:
+    - family: KodeMono
+      fonts:
+        - asset: assets/fonts/KodeMono-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/KodeMono-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/KodeMono-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/KodeMono-Bold.ttf
+          weight: 700
