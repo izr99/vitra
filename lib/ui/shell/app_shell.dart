@@ -194,12 +194,8 @@ class _AppShellState extends State<AppShell> with wm.WindowListener {
                                             tabsState: widget.tabsState,
                                           ),
                                           Expanded(
-                                            child: AnimatedBuilder(
-                                              animation: Listenable.merge([
-                                                widget.tabsState,
-                                                ...widget.tabsState.tabs,
-                                              ]),
-                                              builder: (context, _) {
+                                            child: Builder(
+                                              builder: (context) {
                                                 final tabs = widget.tabsState;
                                                 if (!tabs.hasTabs) {
                                                   return HomeView(
@@ -210,12 +206,17 @@ class _AppShellState extends State<AppShell> with wm.WindowListener {
                                                 return IndexedStack(
                                                   index: tabs.activeIndex,
                                                   children: [
-                                                    for (final tab in tabs.tabs)
+                                                    for (var i = 0;
+                                                        i < tabs.tabs.length;
+                                                        i++)
                                                       DocumentView(
                                                         key: ValueKey(
-                                                            '${tab.path}-${tab.reloadToken}'),
-                                                        tab: tab,
+                                                            '${tabs.tabs[i].path}-${tabs.tabs[i].reloadToken}'),
+                                                        tab: tabs.tabs[i],
                                                         tabsState: tabs,
+                                                        isActive:
+                                                            i == tabs.activeIndex &&
+                                                                !tabs.presentationMode,
                                                       ),
                                                   ],
                                                 );

@@ -155,7 +155,7 @@ class ThumbnailTile extends StatelessWidget {
                             document: document,
                             pageNumber: pageNumber,
                             alignment: Alignment.center,
-                            maximumDpi: 96,
+                            maximumDpi: 72,
                           ),
                         ),
                       ),

@@ -49,6 +49,7 @@ class DocumentTab extends ChangeNotifier {
 
   /// Campos AcroForm rellenables extraídos del documento.
   List<FormExtractData> formFields = [];
+  final ValueNotifier<int> formRevision = ValueNotifier<int>(0);
 
   /// Barra de bÃºsqueda visible.
   bool searchVisible = false;
@@ -284,12 +285,20 @@ class DocumentTab extends ChangeNotifier {
     }
   }
 
+  void setFormFields(List<FormExtractData> fields) {
+    formFields = fields;
+    formRevision.value++;
+  }
+
   void rotateView() {
     isRotatedView = !isRotatedView;
     notifyListeners();
   }
 
   void disposeTab() {
+    formFields = const [];
+    outline = const [];
+    formRevision.dispose();
     searcher.dispose();
     editor.dispose();
     // PdfViewerController no expone dispose; soltar referencias es suficiente.
@@ -302,6 +311,8 @@ class TabsState extends ChangeNotifier {
 
   final AppState appState;
   final DialogPasswordProvider passwordProvider;
+  final PdfImageCacheBudget sharedImageCacheBudget =
+      PdfImageCacheBudget(maximumBytes: 48 * 1024 * 1024);
   final List<DocumentTab> tabs = [];
   int activeIndex = -1;
   ViewMode viewMode = ViewMode.singlePage;
@@ -429,9 +440,22 @@ void openArgs(List<String> args) {
 
   void closeOthers(int index) {
     final keep = tabs[index];
+    for (final t in tabs.toList()) {
+      if (t != keep) t.disposeTab();
+    }
     tabs.removeWhere((t) => t != keep);
     activeIndex = 0;
     notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    for (final t in tabs) {
+      t.disposeTab();
+    }
+    tabs.clear();
+    sharedImageCacheBudget.dispose();
+    super.dispose();
   }
 
   void cycleTab(int delta) {

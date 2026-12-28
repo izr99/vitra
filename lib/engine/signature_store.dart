@@ -81,7 +81,12 @@ Future<Uint8List?> renderSignaturePng({
   final picture = recorder.endRecording();
   final image = await picture.toImage(
       canvasSize.width.round(), canvasSize.height.round());
-  final byteData =
-      await image.toByteData(format: ui.ImageByteFormat.png);
-  return byteData?.buffer.asUint8List();
+  try {
+    final byteData =
+        await image.toByteData(format: ui.ImageByteFormat.png);
+    return byteData?.buffer.asUint8List();
+  } finally {
+    image.dispose();
+    picture.dispose();
+  }
 }

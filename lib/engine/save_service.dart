@@ -4,8 +4,6 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 
 import '../l10n/app_localizations.dart';
-import '../platform/password_provider.dart';
-import '../state/app_state.dart';
 import '../state/tabs_state.dart';
 import 'editor_ops.dart';
 import 'pdf_editor_service.dart';
@@ -143,22 +141,17 @@ String friendlyError(Object error, AppLocalizations l10n) {
   return l10n.errorOpenFailed;
 }
 
-/// Extrae y carga las marcas + formularios del archivo en el estado.
+/// Extrae y carga las marcas + formularios del archivo en una sola lectura
+/// dentro de un Isolate (evita duplicar bytes del PDF en memoria).
 Future<void> loadMarksForTab(DocumentTab tab) async {
   try {
-    final marks = await PdfEditorService.extractMarksFromFile(tab.path);
-    tab.editor.setFileMarks(marks);
+    final extracted =
+        await PdfEditorService.extractMarksAndFormsFromFile(tab.path);
+    tab.editor.setFileMarks(extracted.marks);
+    tab.setFormFields(extracted.forms);
   } catch (e) {
     if (kDebugMode) debugPrint('loadMarksForTab failed: $e');
     tab.editor.setFileMarks(const []);
-  }
-  try {
-    final bytes = await File(tab.path).readAsBytes();
-    final fields = await PdfEditorService.extractForms(bytes);
-    tab.formFields = fields;
-    tab.notifyListeners();
-  } catch (e) {
-    if (kDebugMode) debugPrint('extractForms failed: $e');
-    tab.formFields = [];
+    tab.setFormFields(const []);
   }
 }

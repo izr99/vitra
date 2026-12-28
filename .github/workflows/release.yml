@@ -40,7 +40,7 @@ jobs:
           path: release-artifacts/*
 
   build-macos:
-    name: macOS (.dmg + .zip)
+    name: macOS (.dmg, .pkg + .zip)
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
@@ -48,13 +48,20 @@ jobs:
         with:
           channel: stable
           cache: true
-      - name: Compilar macOS DMG y ZIP
+      - name: Instalar dmgbuild (instalador visual .dmg)
+        run: |
+          python3 -m venv /tmp/dmgbuild-venv
+          /tmp/dmgbuild-venv/bin/pip install --upgrade pip
+          /tmp/dmgbuild-venv/bin/pip install "dmgbuild[badge_icons]"
+          echo "/tmp/dmgbuild-venv/bin" >> $GITHUB_PATH
+      - name: Compilar macOS DMG, PKG y ZIP
         run: bash scripts/build_macos.sh
       - uses: actions/upload-artifact@v4
         with:
           name: vitra-macos
           path: |
             dist/VITRA-v1.0.0/macOS/*.dmg
+            dist/VITRA-v1.0.0/macOS/*.pkg
             dist/VITRA-v1.0.0/macOS/*.zip
 
   publish-release:

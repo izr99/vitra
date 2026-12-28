@@ -1,5 +1,5 @@
 # ============================================================
-#  VITRA — Empaquetado final de publicacion (dist\VITRA-v1.0.0)
+#  VITRA - Empaquetado final de publicacion (dist\VITRA-v1.0.0)
 #  Uso: powershell -ExecutionPolicy Bypass -File scripts\package_release.ps1
 # ============================================================
 $ErrorActionPreference = "Stop"
@@ -51,18 +51,19 @@ $macReadme = @(
   ""
   "Tienes dos formas de generar VITRA-$version-macOS.dmg y .zip:"
   ""
-  "Opcion A — Automatico sin Mac (GitHub Actions):"
+  "Opcion A - Automatico sin Mac (GitHub Actions):"
   "  1. Sube este repositorio a GitHub."
   "  2. Crea y sube el tag v$version (o ejecuta el workflow 'Release VITRA'"
   "     desde la pestana Actions)."
   "  3. GitHub compilara automaticamente Windows (Setup + Portable) y macOS"
-  "     (.dmg + .zip) usando .github/workflows/release.yml y los publicara."
+  "     (.dmg, .pkg y .zip) usando .github/workflows/release.yml y los publicara."
   ""
-  "Opcion B — En un Mac con Flutter y Xcode:"
+  "Opcion B - En un Mac con Flutter y Xcode:"
   "  Desde la raiz del proyecto ejecuta:"
   "    bash scripts/build_macos.sh"
   "  El resultado quedara en:"
   "    dist/VITRA-v$version/macOS/VITRA-$version-macOS.dmg"
+  "    dist/VITRA-v$version/macOS/VITRA-$version-macOS.pkg"
   "    dist/VITRA-v$version/macOS/VITRA-$version-macOS.zip"
 ) -join "`r`n"
 [System.IO.File]::WriteAllText((Join-Path $macDir "LEEME-macOS.txt"), $macReadme, [System.Text.UTF8Encoding]::new($false))

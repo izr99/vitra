@@ -1,8 +1,10 @@
+import 'dart:io';
+
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
-import 'package:pdfrx/pdfrx.dart';
 
 import '../../core/glass.dart';
+import '../../engine/thumbnail_cache.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/app_state.dart';
 import '../../state/open_requests.dart';
@@ -344,6 +346,23 @@ class RecentCard extends StatefulWidget {
 
 class _RecentCardState extends State<RecentCard> {
   bool _hover = false;
+  late Future<File?> _thumbFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _thumbFuture =
+        RecentThumbnailCache.instance.getThumbnail(widget.entry.path);
+  }
+
+  @override
+  void didUpdateWidget(covariant RecentCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.entry.path != widget.entry.path) {
+      _thumbFuture =
+          RecentThumbnailCache.instance.getThumbnail(widget.entry.path);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -386,37 +405,58 @@ class _RecentCardState extends State<RecentCard> {
                       ),
                       child: Padding(
                         padding: const EdgeInsets.all(8),
-                        child: PdfDocumentViewBuilder.file(
-                          widget.entry.path,
-                          builder: (context, document) {
-                            if (document == null) {
+                        child: FutureBuilder<File?>(
+                          future: _thumbFuture,
+                          builder: (context, snapshot) {
+                            if (snapshot.connectionState !=
+                                ConnectionState.done) {
                               return Center(
                                 child: Icon(AppIcons.file,
                                     size: 24, color: p.textSecondary),
                               );
                             }
-                            final pg = document.pages.first;
-                            final aspect = (pg.width > 0 && pg.height > 0)
-                                ? pg.width / pg.height
-                                : 0.72;
+                            final thumb = snapshot.data;
+                            if (thumb == null || !thumb.existsSync()) {
+                              final missing =
+                                  !File(widget.entry.path).existsSync();
+                              return Center(
+                                child: Icon(
+                                  missing ? AppIcons.alert : AppIcons.file,
+                                  size: missing ? 22 : 24,
+                                  color: missing ? p.danger : p.textSecondary,
+                                ),
+                              );
+                            }
                             return Center(
-                              child: AspectRatio(
-                                aspectRatio: aspect,
+                              child: DecoratedBox(
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(5),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      blurRadius: 6,
+                                      offset: const Offset(0, 2),
+                                      color:
+                                          Colors.black.withValues(alpha: 0.22),
+                                    ),
+                                  ],
+                                ),
                                 child: ClipRRect(
                                   borderRadius: BorderRadius.circular(5),
-                                  child: PdfPageView(
-                                    document: document,
-                                    pageNumber: 1,
-                                    maximumDpi: 72,
+                                  child: Image.file(
+                                    thumb,
+                                    cacheWidth: 260,
+                                    fit: BoxFit.contain,
+                                    filterQuality: FilterQuality.medium,
+                                    errorBuilder: (_, _, _) => Icon(
+                                      AppIcons.file,
+                                      size: 24,
+                                      color: p.textSecondary,
+                                    ),
                                   ),
                                 ),
                               ),
                             );
                           },
-                          errorBuilder: (context, error, stackTrace) => Center(
-                            child:
-                                Icon(AppIcons.alert, size: 22, color: p.danger),
-                          ),
                         ),
                       ),
                     ),

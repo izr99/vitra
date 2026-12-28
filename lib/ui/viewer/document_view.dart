@@ -20,10 +20,12 @@ class DocumentView extends StatefulWidget {
     super.key,
     required this.tab,
     required this.tabsState,
+    this.isActive = true,
   });
 
   final DocumentTab tab;
   final TabsState tabsState;
+  final bool isActive;
 
   @override
   State<DocumentView> createState() => _DocumentViewState();
@@ -85,6 +87,7 @@ class _DocumentViewState extends State<DocumentView> {
             controller: tab.controller,
             initialPageNumber: tab.initialPage,
             params: PdfViewerParams(
+              isVisible: widget.isActive,
               backgroundColor: Colors.transparent,
               pageDropShadow: BoxShadow(
                 blurRadius: 12,
@@ -92,6 +95,11 @@ class _DocumentViewState extends State<DocumentView> {
                 color: Colors.black.withValues(alpha: 0.28),
               ),
               boundaryMargin: const EdgeInsets.all(48),
+              imageCacheBudget: widget.tabsState.sharedImageCacheBudget,
+              maxImageBytesCachedOnMemory: 48 * 1024 * 1024,
+              horizontalCacheExtent: 0.25,
+              verticalCacheExtent: 0.45,
+              onePassRenderingSizeThreshold: 1600,
               sizeDelegateProvider: const PdfViewerSizeDelegateProviderLegacy(
                 minScale: 0.20,
                 maxScale: 5.0,

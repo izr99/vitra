@@ -14,6 +14,11 @@ import 'storage/app_storage.dart';
 Future<void> main(List<String> args) async {
   WidgetsFlutterBinding.ensureInitialized();
 
+  // Limita la caché global de imágenes de Flutter para reducir el uso de RAM
+  // (por defecto en escritorio reserva hasta 100 MB / 1000 imágenes).
+  PaintingBinding.instance.imageCache.maximumSizeBytes = 32 * 1024 * 1024;
+  PaintingBinding.instance.imageCache.maximumSize = 200;
+
   // Liquid Glass: precompila los shaders (evita flash/jank en el 1er frame).
   await LiquidGlassWidgets.initialize();
 

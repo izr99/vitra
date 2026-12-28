@@ -30,11 +30,15 @@ mkdir -p "$OUT_DIR"
 
 ZIP_OUT="$OUT_DIR/VITRA-$VERSION-macOS.zip"
 DMG_OUT="$OUT_DIR/VITRA-$VERSION-macOS.dmg"
+PKG_OUT="$OUT_DIR/VITRA-$VERSION-macOS.pkg"
 STAGE_DIR="$(mktemp -d)"
 trap 'rm -rf "$STAGE_DIR"' EXIT
 
 cp -R "$APP_PATH" "$STAGE_DIR/VITRA.app"
-ln -s /Applications "$STAGE_DIR/Applications"
+
+# Firma ad-hoc limpia (requerida en Apple Silicon cuando no hay cuenta Apple Developer)
+echo ">> Firmando VITRA.app (ad-hoc) ..."
+codesign --force --deep --sign - "$STAGE_DIR/VITRA.app"
 
 echo ">> Creando $ZIP_OUT ..."
 rm -f "$ZIP_OUT"
@@ -42,13 +46,27 @@ ditto -c -k --sequesterRsrc --keepParent "$STAGE_DIR/VITRA.app" "$ZIP_OUT"
 
 echo ">> Creando $DMG_OUT ..."
 rm -f "$DMG_OUT"
-hdiutil create \
-  -volname "VITRA $VERSION" \
-  -srcfolder "$STAGE_DIR" \
-  -ov -format UDZO \
-  "$DMG_OUT"
+DMG_SETTINGS="$ROOT/packaging/macos/dmg_settings.py"
+if command -v dmgbuild >/dev/null 2>&1 && [ -f "$DMG_SETTINGS" ]; then
+  dmgbuild -s "$DMG_SETTINGS" -D "app=$STAGE_DIR/VITRA.app" "VITRA $VERSION" "$DMG_OUT"
+else
+  echo "   (dmgbuild no encontrado; usando hdiutil basico)"
+  ln -s /Applications "$STAGE_DIR/Applications"
+  hdiutil create \
+    -volname "VITRA $VERSION" \
+    -srcfolder "$STAGE_DIR" \
+    -ov -format UDZO \
+    "$DMG_OUT"
+fi
+
+echo ">> Creando $PKG_OUT ..."
+rm -f "$PKG_OUT"
+xcrun productbuild \
+  --component "$STAGE_DIR/VITRA.app" /Applications \
+  "$PKG_OUT"
 
 echo ""
 echo "MACOS OK:"
 echo "  - $DMG_OUT"
+echo "  - $PKG_OUT"
 echo "  - $ZIP_OUT"

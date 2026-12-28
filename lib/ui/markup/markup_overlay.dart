@@ -37,7 +37,7 @@ Widget buildPageOverlay(
   final editor = tab.editor;
   final pageIndex = page.pageNumber - 1;
   return ListenableBuilder(
-    listenable: Listenable.merge([editor, tab]),
+    listenable: Listenable.merge([editor, tab.formRevision]),
     builder: (context, _) {
       final pageMarks = editor.marks
           .where((m) => m.pageIndex == pageIndex && !m.fromFile)
@@ -299,7 +299,13 @@ class MarksPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant MarksPainter old) => true;
+  bool shouldRepaint(covariant MarksPainter old) =>
+      old.pageRect != pageRect ||
+      old.page != page ||
+      !identical(old.marks, marks) ||
+      !identical(old.removedFileMarks, removedFileMarks) ||
+      old.marks.length != marks.length ||
+      old.removedFileMarks.length != removedFileMarks.length;
 }
 
 /// Lienzo interactivo de marcado (sobre la página cuando hay herramienta).

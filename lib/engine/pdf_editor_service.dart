@@ -11,14 +11,37 @@ import 'editor_ops.dart';
 class PdfEditorService {
   PdfEditorService._();
 
+  /// Extrae marcas y campos de formulario leyendo el archivo una sola vez
+  /// dentro de un Isolate secundario (sin mantener los bytes en el Isolate UI).
+  static Future<({List<MarkExtract> marks, List<FormExtractData> forms})>
+      extractMarksAndFormsFromFile(String path) {
+    return Isolate.run(() {
+      try {
+        final bytes = File(path).readAsBytesSync();
+        final doc = PdfDocument.open(bytes);
+        return (
+          marks: _extractMarksFromDoc(doc),
+          forms: _extractFormsFromDoc(doc),
+        );
+      } catch (_) {
+        return (
+          marks: const <MarkExtract>[],
+          forms: const <FormExtractData>[],
+        );
+      }
+    });
+  }
+
   /// Extrae las marcas existentes de un archivo (para overlays).
   static Future<List<MarkExtract>> extractMarksFromFile(String path) async {
-    try {
-      final bytes = await File(path).readAsBytes();
-      return extractMarksFromBytes(bytes);
-    } catch (_) {
-      return const [];
-    }
+    return Isolate.run(() {
+      try {
+        final bytes = File(path).readAsBytesSync();
+        return _extractMarks(bytes);
+      } catch (_) {
+        return const [];
+      }
+    });
   }
 
   static Future<List<MarkExtract>> extractMarksFromBytes(
@@ -27,9 +50,17 @@ class PdfEditorService {
   }
 
   static List<MarkExtract> _extractMarks(Uint8List bytes) {
-    final result = <MarkExtract>[];
     try {
       final doc = PdfDocument.open(bytes);
+      return _extractMarksFromDoc(doc);
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  static List<MarkExtract> _extractMarksFromDoc(PdfDocument doc) {
+    final result = <MarkExtract>[];
+    try {
       final pageCount = doc.pageCount;
       for (var i = 0; i < pageCount; i++) {
         final page = doc.page(i);
@@ -230,9 +261,17 @@ class PdfEditorService {
   }
 
   static List<FormExtractData> _extractForms(Uint8List bytes) {
-    final result = <FormExtractData>[];
     try {
       final doc = PdfDocument.open(bytes);
+      return _extractFormsFromDoc(doc);
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  static List<FormExtractData> _extractFormsFromDoc(PdfDocument doc) {
+    final result = <FormExtractData>[];
+    try {
       final form = PdfAcroForm.of(doc);
       if (form == null) return result;
       for (final field in form.fields) {

@@ -78,7 +78,10 @@ Future<String?> showFreeTextDialog(
         ),
       ),
     ),
-  ).whenComplete(() => focus.dispose());
+  ).whenComplete(() {
+    controller.dispose();
+    focus.dispose();
+  });
 }
 
 class _SignatureDialog extends StatefulWidget {
